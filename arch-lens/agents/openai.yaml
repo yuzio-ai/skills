@@ -1,0 +1,4 @@
+interface:
+  display_name: "Arch-Lens"
+  short_description: "审视软件架构，识别不必要的复杂度，设计更简方案并按授权实施"
+  default_prompt: "使用 $arch-lens 审视当前项目的架构与实现，找出最值得精简的设计，并说明依据、收益和风险。"

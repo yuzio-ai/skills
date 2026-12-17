@@ -21,8 +21,9 @@ flowchart TB
     G --> V["评审或探索静态视觉<br/>Vistra"]
     G --> R["复盘成果与资源<br/>Relatra"]
     G --> P["诊断与优化性能<br/>Perf-Opt"]
+    G --> L["审视架构与精简设计<br/>Arch-Lens"]
     class V human
-    class C,A,P automatic
+    class C,A,P,L automatic
     class R result
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
     classDef automatic fill:#e8f1ff,stroke:#547fb8,color:#193d6a
@@ -36,6 +37,7 @@ flowchart TB
 | relatra | 汇总指定项目的 agent 成果、遗留与已观测资源 | [SKILL.md](relatra/SKILL.md) | [release.json](relatra/release.json) |
 | vistra | 评审、探索、比较和交接移动端、桌面端及品牌静态视觉 | [SKILL.md](vistra/SKILL.md) | [release.json](vistra/release.json) |
 | perf-opt | 定位性能瓶颈，隔离验证收益，获授权后实施优化 | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
+| arch-lens | 审视软件架构，定位不必要的复杂度，设计精简方案并按授权实施 | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
 
 执行规则以各包内文档为准。Cohestra 的普通阶段入口每次调用执行一个阶段，明确调用 `closeout` 可编排单任务直至审查、验收与收尾；Cadra 的工程阶段执行需要可用的 Cohestra。Relatra 需要 Python 3.9+，仅使用标准库；Vistra 生成或编辑图片需要宿主提供图像能力。
 
@@ -49,6 +51,7 @@ npx skills add yuzio-ai/skills --skill cadra
 npx skills add yuzio-ai/skills --skill relatra
 npx skills add yuzio-ai/skills --skill vistra
 npx skills add yuzio-ai/skills --skill perf-opt
+npx skills add yuzio-ai/skills --skill arch-lens
 ```
 
 默认项目级安装；用户级加 `-g`，指定工具加 `-a <tool-a> <tool-b>`。本地未发布内容可使用源仓库绝对路径。也可把完整技能目录复制到宿主支持的位置，包含包内引用、模板、脚本及隐藏文件。安装不自动初始化业务项目。
@@ -57,11 +60,11 @@ npx skills add yuzio-ai/skills --skill perf-opt
 
 ## 调用
 
-快速定位：[Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt)。
+快速定位：[Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens)。
 
 安装后，在智能体对话中输入 `$技能名`，按技能说明选择适用的入口，再按需补充项目、对象、目标和约束。下文示例都是**对话输入**。`<…>` 替换为实际内容，其他宿主使用各自的技能调用方式。
 
-未明确项目时，Cohestra、Cadra 和 Perf-Opt 默认使用当前任务项目；Relatra 需要确定项目集合，Vistra 需要明确设计对象。只讨论技能规则不会启动执行。各技能可独立使用；组合任务只需安装所用技能及其实际依赖。工程交付不自动授权提交、推送或发布。
+未明确项目时，Cohestra、Cadra、Perf-Opt 和 Arch-Lens 默认使用当前任务项目；Relatra 需要确定项目集合，Vistra 需要明确设计对象。只讨论技能规则不会启动执行。各技能可独立使用；组合任务只需安装所用技能及其实际依赖。工程交付不自动授权提交、推送或发布。
 
 | 术语 | 含义 |
 |---|---|
@@ -483,9 +486,31 @@ $perf-opt 重点检查 App 启动和首页滚动性能。
 $perf-opt 访客体验和工程运行效率都要优化，直接实施并验证。
 ```
 
-默认不修改项目，确认诊断或方案本身也不授权改代码。Perf-Opt 优先使用项目现有工具，分别报告局部和全程收益，并标明假设、实测及已验证的改善。可将结果交给 Cohestra 或 Cadra 继续处理，也可无需其他技能独立使用。
+默认不修改项目，确认诊断或方案本身也不授权改代码。Perf-Opt 优先使用项目现有工具，分别报告局部和全程收益，并标明假设、实测及已验证的改善。可将结果交给 Cohestra 或 Cadra 继续处理，涉及架构精简可使用 Arch-Lens，也可无需其他技能独立使用。
 
 详细规则：[Perf-Opt](perf-opt/SKILL.md)。
+
+### Arch-Lens
+
+单独发送 `$arch-lens` 即可审视当前项目，从实际需求和业务路径判断哪些复杂度值得消除、哪些设计应保留。无需先找到问题。
+
+```text
+$arch-lens
+```
+
+也可以指定范围，只要设计方案。
+
+```text
+$arch-lens 重点检查数据持久化和状态管理，给出完整的精简重构方案，先不要改代码。
+```
+
+诊断和设计默认只读。确认方案后，如需改代码，请明确要求实施。
+
+```text
+$arch-lens 实施刚才确认的精简方案，验证原有功能和受影响路径的性能。
+```
+
+Arch-Lens 按维护成本和风险比较设计，区分预期收益与实测结果。需要专门量化性能收益时可使用 Perf-Opt。详见 [Arch-Lens 使用规则](arch-lens/SKILL.md)。
 
 ### 配合使用
 
@@ -608,12 +633,13 @@ flowchart TB
 | Relatra 数据调用与统计口径 | [数据与调用](relatra/references/data.md) · [统计口径](relatra/references/metrics.md) |
 | Vistra 模式、项目规范与配置 | [模式](vistra/references/modes) · [项目适配](vistra/references/project-adapter.md) |
 | Perf-Opt 性能诊断与收益验证 | [Perf-Opt](perf-opt/SKILL.md) |
+| Arch-Lens 架构诊断与精简设计 | [Arch-Lens](arch-lens/SKILL.md) |
 
 ## 本机资料与正式文档
 
 `.yuzio/` 保存当前工作区的本机执行资料，根 `.gitignore` 使用 `/.yuzio/` 排除它。忽略不等于可丢弃或已有备份。需要共享的正式结论和附件进入项目文档目录，并可脱离本机资料读取。
 
-Perf-Opt 默认在对话中交付，无需项目存储目录。其他包的存储约定见：[Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md)。
+Perf-Opt 和 Arch-Lens 默认在对话中交付，无需项目存储目录。其他包的存储约定见：[Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md)。
 
 ## 维护与检查
 

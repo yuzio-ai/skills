@@ -21,8 +21,9 @@ flowchart TB
     G --> V["Static visual work<br/>Vistra"]
     G --> R["Outcomes and usage<br/>Relatra"]
     G --> P["Performance optimization<br/>Perf-Opt"]
+    G --> L["Architecture and simplification<br/>Arch-Lens"]
     class V human
-    class C,A,P automatic
+    class C,A,P,L automatic
     class R result
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
     classDef automatic fill:#e8f1ff,stroke:#547fb8,color:#193d6a
@@ -36,6 +37,7 @@ flowchart TB
 | relatra | Reports agent outcomes, outstanding work and observed usage across selected projects | [SKILL.md](relatra/SKILL.md) | [release.json](relatra/release.json) |
 | vistra | Reviews, explores, compares and hands off static mobile, desktop and brand visuals | [SKILL.md](vistra/SKILL.md) | [release.json](vistra/release.json) |
 | perf-opt | Finds bottlenecks, isolates performance gains and implements authorized optimizations | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
+| arch-lens | Reviews architecture, identifies avoidable complexity and proposes or implements authorized simplifications | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
 
 Each package owns its execution rules. Cohestra's stage entries execute one stage per call; explicit `closeout` orchestrates one task through review and acceptance. Cadra requires an available Cohestra skill to execute engineering stages. Relatra requires Python 3.9+ and uses only the standard library. Vistra requires host image capabilities to generate or edit images.
 
@@ -49,6 +51,7 @@ npx skills add yuzio-ai/skills --skill cadra
 npx skills add yuzio-ai/skills --skill relatra
 npx skills add yuzio-ai/skills --skill vistra
 npx skills add yuzio-ai/skills --skill perf-opt
+npx skills add yuzio-ai/skills --skill arch-lens
 ```
 
 Installation defaults to project scope; add `-g` for user scope or `-a <tool-a> <tool-b>` to select tools. Use the source repository's absolute path for unpublished local content. Alternatively, copy the complete skill directory to a location supported by the host, including references, templates, scripts and hidden files. Installation does not initialize business projects.
@@ -57,11 +60,11 @@ See the [installation guide](cohestra/references/installation.md) for installati
 
 ## Invocation
 
-Jump to: [Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt).
+Jump to: [Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens).
 
 After installation, enter `$skill-name` in the agent chat. Add an entry if applicable, then include the project, target, goal and constraints as needed. The examples below are **chat prompts**. Replace `<…>` with actual values. Other hosts use their own invocation syntax. Examples retain the Chinese labels used in the skill prompts.
 
-Cohestra, Cadra and Perf-Opt default to the current task's project. Relatra needs a defined project set; Vistra needs a clear design target. Discussing skill rules does not start execution. Skills can be used independently; install only those needed and their actual dependencies. Engineering delivery does not itself authorize commits, pushes or releases.
+Cohestra, Cadra, Perf-Opt and Arch-Lens default to the current task's project. Relatra needs a defined project set; Vistra needs a clear design target. Discussing skill rules does not start execution. Skills can be used independently; install only those needed and their actual dependencies. Engineering delivery does not itself authorize commits, pushes or releases.
 
 | Term | Meaning |
 |---|---|
@@ -483,9 +486,31 @@ $perf-opt 重点检查 App 启动和首页滚动性能。
 $perf-opt 访客体验和工程运行效率都要优化，直接实施并验证。
 ```
 
-By default, Perf-Opt leaves project files unchanged; approving a diagnosis or plan does not itself authorize edits. It prefers the project's existing tools, separates local and end-to-end gains, and distinguishes hypotheses, measurements and verified improvements. You can take the findings to Cohestra or Cadra or use Perf-Opt independently.
+By default, Perf-Opt leaves project files unchanged; approving a diagnosis or plan does not itself authorize edits. It prefers the project's existing tools, separates local and end-to-end gains, and distinguishes hypotheses, measurements and verified improvements. You can take the findings to Cohestra or Cadra, use Arch-Lens for architecture simplification, or use Perf-Opt independently.
 
 Full rules: [Perf-Opt](perf-opt/SKILL.md).
+
+### Arch-Lens
+
+Send `$arch-lens` to review the current project's architecture against its real requirements and workflows. It identifies what can be simplified and what should stay, even when you have no specific issue in mind.
+
+```text
+$arch-lens
+```
+
+You can also narrow the scope and request a design only.
+
+```text
+$arch-lens 重点检查数据持久化和状态管理，给出完整的精简重构方案，先不要改代码。
+```
+
+Diagnosis and design are read-only by default. If you want code changes, explicitly request implementation, even after approving the design.
+
+```text
+$arch-lens 实施刚才确认的精简方案，验证原有功能和受影响路径的性能。
+```
+
+Arch-Lens compares maintenance costs and risks and distinguishes expected gains from measurements. Use Perf-Opt for a dedicated performance investigation. See the [Arch-Lens instructions](arch-lens/SKILL.md).
 
 ### Combined usage
 
@@ -608,12 +633,13 @@ Steps 1–3 prepare requirements and settle visual choices; step 4 records the e
 | Relatra data calls and metrics | [Data and invocation](relatra/references/data.md) · [Metrics](relatra/references/metrics.md) |
 | Vistra modes, project rules and configuration | [Modes](vistra/references/modes) · [Project adaptation](vistra/references/project-adapter.md) |
 | Perf-Opt diagnosis and verification | [Perf-Opt](perf-opt/SKILL.md) |
+| Arch-Lens architecture review and simplification | [Arch-Lens](arch-lens/SKILL.md) |
 
 ## Local execution data and project documents
 
 `.yuzio/` stores execution data local to the current workspace and is excluded by `/.yuzio/` in the root `.gitignore`. Ignored data is neither disposable nor automatically backed up. Formal conclusions and attachments that need to be shared belong in project documentation and must remain readable without local execution data.
 
-Perf-Opt reports in chat by default and needs no project storage directory. Storage rules for the other packages: [Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md).
+Perf-Opt and Arch-Lens report in chat by default and need no project storage directory. Storage rules for the other packages: [Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md).
 
 ## Maintenance and checks
 
