@@ -22,8 +22,9 @@ flowchart TB
     G --> R["Outcomes and usage<br/>Relatra"]
     G --> P["Performance optimization<br/>Perf-Opt"]
     G --> L["Architecture and simplification<br/>Arch-Lens"]
+    G --> E["Explore ideas and test assumptions<br/>Exp-Dive"]
     G --> D["Review and repair a change<br/>Diff-Loop"]
-    class V human
+    class V,E human
     class C,A,P,L,D automatic
     class R result
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
@@ -39,6 +40,7 @@ flowchart TB
 | vistra | Reviews, explores, compares and hands off static mobile, desktop and brand visuals | [SKILL.md](vistra/SKILL.md) | [release.json](vistra/release.json) |
 | perf-opt | Finds bottlenecks, isolates performance gains and implements authorized optimizations | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
 | arch-lens | Reviews architecture, identifies avoidable complexity and proposes or implements authorized simplifications | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
+| exp-dive | Explores ideas, challenges assumptions and weighs tradeoffs in conversation | [SKILL.md](exp-dive/SKILL.md) | [release.json](exp-dive/release.json) |
 | diff-loop | Reviews one change with multiple agents, fixes defects, updates stale content and verifies the result | [SKILL.md](diff-loop/SKILL.md) | [release.json](diff-loop/release.json) |
 
 Each package owns its execution rules. Cohestra's stage entries execute one stage per call; explicit `closeout` orchestrates one task through review and acceptance. Cadra requires an available Cohestra skill to execute engineering stages. Relatra requires Python 3.9+ and uses only the standard library. Vistra requires host image capabilities to generate or edit images. Diff-Loop requires at least two independent general-purpose subagents.
@@ -54,6 +56,7 @@ npx skills add yuzio-ai/skills --skill relatra
 npx skills add yuzio-ai/skills --skill vistra
 npx skills add yuzio-ai/skills --skill perf-opt
 npx skills add yuzio-ai/skills --skill arch-lens
+npx skills add yuzio-ai/skills --skill exp-dive
 npx skills add yuzio-ai/skills --skill diff-loop
 ```
 
@@ -63,7 +66,7 @@ See the [installation guide](cohestra/references/installation.md) for installati
 
 ## Invocation
 
-Jump to: [Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Diff-Loop](#diff-loop).
+Jump to: [Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Exp-Dive](#exp-dive) · [Diff-Loop](#diff-loop).
 
 After installation, enter `$skill-name` in the agent chat. Add an entry if applicable, then include the project, target, goal and constraints as needed. The examples below are **chat prompts**. Replace `<…>` with actual values. Other hosts use their own invocation syntax. Examples retain the Chinese labels used in the skill prompts.
 
@@ -515,6 +518,22 @@ $arch-lens 实施刚才确认的精简方案，验证原有功能和受影响路
 
 Arch-Lens compares maintenance costs and risks and distinguishes expected gains from measurements. Use Perf-Opt for a dedicated performance investigation. See the [Arch-Lens instructions](arch-lens/SKILL.md).
 
+### Exp-Dive
+
+Use `$exp-dive` to explore an idea or challenge a proposal. Invoke it on its own to continue the current discussion, or describe the decision you face. No project or other skills are required.
+
+Hosts that support implicit invocation can also select Exp-Dive when you ask to explore options together. Ordinary factual questions, direct implementation requests and discussions about Exp-Dive itself fall outside its scope.
+
+```text
+$exp-dive 收藏了很多文章却很少回看。一起想想原因，值得做推荐功能吗？
+```
+
+```text
+$exp-dive 挑战一下刚才的方案，找出最容易出错的假设，再一起定下首版范围和验收条件。
+```
+
+A discussion can end with a decision. When you are preparing for development, Exp-Dive summarizes an actionable plan and asks you to confirm it as a whole before finalizing it. It keeps the discussion in chat unless you ask it to save a document such as `TASK.md`. Approving or saving a plan does not authorize implementation. See the [Exp-Dive instructions](exp-dive/SKILL.md).
+
 ### Diff-Loop
 
 Run `$diff-loop` after a change. If requested when assigning a task, it preserves the baseline before editing and starts the review once implementation is complete. It defaults to repairing the current change and updating affected documentation. It follows callers and dependencies only as far as the impact extends. Use each example separately.
@@ -682,7 +701,7 @@ Steps 1–3 prepare requirements and settle visual choices; step 4 records the e
 
 `.yuzio/` stores execution data local to the current workspace and is excluded by `/.yuzio/` in the root `.gitignore`. Ignored data is neither disposable nor automatically backed up. Formal conclusions and attachments that need to be shared belong in project documentation and must remain readable without local execution data.
 
-Perf-Opt, Arch-Lens and Diff-Loop report in chat by default and need no project storage directory. Storage rules for the other packages: [Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md).
+Perf-Opt, Arch-Lens, Exp-Dive and Diff-Loop report in chat by default and need no project storage directory. Storage rules for the other packages: [Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md).
 
 ## Maintenance and checks
 

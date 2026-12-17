@@ -22,8 +22,9 @@ flowchart TB
     G --> R["复盘成果与资源<br/>Relatra"]
     G --> P["诊断与优化性能<br/>Perf-Opt"]
     G --> L["审视架构与精简设计<br/>Arch-Lens"]
+    G --> E["探索想法与推敲方案<br/>Exp-Dive"]
     G --> D["审查与修复本次变更<br/>Diff-Loop"]
-    class V human
+    class V,E human
     class C,A,P,L,D automatic
     class R result
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
@@ -39,6 +40,7 @@ flowchart TB
 | vistra | 评审、探索、比较和交接移动端、桌面端及品牌静态视觉 | [SKILL.md](vistra/SKILL.md) | [release.json](vistra/release.json) |
 | perf-opt | 定位性能瓶颈，隔离验证收益，获授权后实施优化 | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
 | arch-lens | 审视软件架构，定位不必要的复杂度，设计精简方案并按授权实施 | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
+| exp-dive | 通过多轮讨论探索方向、检验假设、权衡方案并共同决策 | [SKILL.md](exp-dive/SKILL.md) | [release.json](exp-dive/release.json) |
 | diff-loop | 多智能体交叉审查本次变更，修复缺陷、更新过期内容并验证复审 | [SKILL.md](diff-loop/SKILL.md) | [release.json](diff-loop/release.json) |
 
 执行规则以各包内文档为准。Cohestra 的普通阶段入口每次调用执行一个阶段，明确调用 `closeout` 可编排单任务直至审查、验收与收尾；Cadra 的工程阶段执行需要可用的 Cohestra。Relatra 需要 Python 3.9+，仅使用标准库；Vistra 生成或编辑图片需要宿主提供图像能力。Diff-Loop 需要至少两名独立的通用子智能体。
@@ -54,6 +56,7 @@ npx skills add yuzio-ai/skills --skill relatra
 npx skills add yuzio-ai/skills --skill vistra
 npx skills add yuzio-ai/skills --skill perf-opt
 npx skills add yuzio-ai/skills --skill arch-lens
+npx skills add yuzio-ai/skills --skill exp-dive
 npx skills add yuzio-ai/skills --skill diff-loop
 ```
 
@@ -63,7 +66,7 @@ npx skills add yuzio-ai/skills --skill diff-loop
 
 ## 调用
 
-快速定位：[Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Diff-Loop](#diff-loop)。
+快速定位：[Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Exp-Dive](#exp-dive) · [Diff-Loop](#diff-loop)。
 
 安装后，在智能体对话中输入 `$技能名`，按技能说明选择适用的入口，再按需补充项目、对象、目标和约束。下文示例都是**对话输入**。`<…>` 替换为实际内容，其他宿主使用各自的技能调用方式。
 
@@ -515,6 +518,22 @@ $arch-lens 实施刚才确认的精简方案，验证原有功能和受影响路
 
 Arch-Lens 按维护成本和风险比较设计，区分预期收益与实测结果。需要专门量化性能收益时可使用 Perf-Opt。详见 [Arch-Lens 使用规则](arch-lens/SKILL.md)。
 
+### Exp-Dive
+
+用 `$exp-dive` 一起探索想法或推敲提案。单独调用时接着当前话题讨论，也可以直接说明想做的决定。无需项目或其他技能。
+
+在支持自动调用的宿主中，也可以直接说想一起探索哪些方向。普通知识问答、直接开发请求和仅讨论 Exp-Dive 本身的对话不在适用范围内。
+
+```text
+$exp-dive 收藏了很多文章却很少回看。一起想想原因，值得做推荐功能吗？
+```
+
+```text
+$exp-dive 挑战一下刚才的方案，找出最容易出错的假设，再一起定下首版范围和验收条件。
+```
+
+方向讨论可以止于一个决定。准备开发时，Exp-Dive 会整理可实施方案，正式定案前请你整体确认。默认只在对话中交付，明确要求时才保存到 `TASK.md` 等指定资料。确认或保存方案不会启动实施。详见 [Exp-Dive 使用规则](exp-dive/SKILL.md)。
+
 ### Diff-Loop
 
 完成一项变更后单独发送 `$diff-loop`。也可以在任务中预先指定，先保留修改前的基线，等实现完成后再审查。默认修复本次变更的问题，沿受影响的调用链检查并同步相关文档。以下示例分别使用。
@@ -682,7 +701,7 @@ flowchart TB
 
 `.yuzio/` 保存当前工作区的本机执行资料，根 `.gitignore` 使用 `/.yuzio/` 排除它。忽略不等于可丢弃或已有备份。需要共享的正式结论和附件进入项目文档目录，并可脱离本机资料读取。
 
-Perf-Opt、Arch-Lens 和 Diff-Loop 默认在对话中交付，无需项目存储目录。其他包的存储约定见：[Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md)。
+Perf-Opt、Arch-Lens、Exp-Dive 和 Diff-Loop 默认在对话中交付，无需项目存储目录。其他包的存储约定见：[Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md)。
 
 ## 维护与检查
 

@@ -11,6 +11,7 @@ tests/
 ├── cohestra/   # 包检查、场景、输入生成器和产物核对器
 ├── diff-loop/  # Diff-Loop 包检查、多智能体审查与修复场景
 ├── perf-opt/   # 包检查和性能诊断行为场景
+├── exp-dive/   # 独立包检查和多轮讨论场景
 ├── relatra/    # 包检查、离线回归测试、场景和周期报告样例
 ├── vistra/     # 包检查和行为场景
 └── shared/     # 通用包检查工具、版本检查、存储与路径测试和场景
@@ -18,7 +19,7 @@ tests/
 
 ## 自动化检查
 
-全仓测试推荐使用 Python 3.12。Python 3.9 不支持 Cadra 使用的 `zip(strict=True)`，会导致相关测试失败。此建议仅用于仓库验证，Arch-Lens、Diff-Loop 和 Perf-Opt 本身不依赖 Python。
+全仓测试推荐使用 Python 3.12。Python 3.9 不支持 Cadra 使用的 `zip(strict=True)`，会导致相关测试失败。此建议仅用于仓库验证，Arch-Lens、Diff-Loop、Exp-Dive 和 Perf-Opt 本身不依赖 Python。
 
 确认 `python3 --version` 后，在仓库根目录执行以下命令。
 
@@ -59,6 +60,7 @@ python3 -B -m unittest discover -s tests/cadra -t tests -p 'test_*.py'
 | [test_sandbox_cleanup.py](cohestra/test_sandbox_cleanup.py) | 隔离验证的子进程与文件探针：失败留证、包装脚本漏清理、进程观察不可用时留存现场 |
 | [Arch-Lens](arch-lens/test_package.py)、[Cadra](cadra/test_package.py)、[Cohestra](cohestra/test_package.py)、[Perf-Opt](perf-opt/test_package.py)、[Relatra](relatra/test_package.py) | 各包结构、元数据与资源完整性；Cadra/Cohestra 另检查路由、模板与契约 |
 | [Diff-Loop](diff-loop/test_package.py) | 独立包、版本历史、协议契约、文本卫生及从技能入口访问统一审查标准 |
+| [Exp-Dive](exp-dive/test_package.py) | 独立包、版本历史、协议版本与宿主调用信息 |
 | [test_relatra.py](relatra/test_relatra.py) | 合成历史的采集、统计、账本复用、更正和隔离包调用 |
 | [test_reports.py](relatra/test_reports.py)、[周期报告样例](relatra/examples/README.md) | 重点正文与完整明细、日周月归纳、锚点、资源覆盖及可复现样例 |
 | [test_vistra.py](vistra/test_vistra.py) | 包内引用、元数据、来源、许可证与可移植性 |
@@ -85,6 +87,7 @@ python3 -B -m unittest discover -s tests/cadra -t tests -p 'test_*.py'
 - [Perf-Opt](perf-opt/scenarios.md)：诊断与实施边界、对照实验和收益归因。
 - [Arch-Lens](arch-lens/scenarios.md)：架构诊断、必要复杂度、替代方案与实施边界。
 - [Diff-Loop](diff-loop/scenarios.md)：变更范围、独立审查、修复清理、候选复审和停止条件。
+- [Exp-Dive](exp-dive/scenarios.md) 覆盖探索、质疑、收敛、整体确认及保存边界。
 - [本机资料与正式文档](shared/scenarios.md)：存储与跨技能交付边界。
 
 Cohestra 的报告输入生成器、validate 故障驱动和产物核对器见对应场景清单；它们辅助隔离验证，不代替实际阶段执行。场景清单定义验收要求，不记录一次性通过数量。结构检查、模型测试、实际调用和视觉验收分别报告。
@@ -105,5 +108,6 @@ Cohestra 的报告输入生成器、validate 故障驱动和产物核对器见�
 | 2026-11-06 | [单独 review 独立审查实测](cohestra/reports/2026-11-06-standalone-review.md) | Cohestra 0.18.0 草稿 / 协议 0.8 | 默认独立派发、受控子 agent 禁用、明确自审例外、复用原 reviewer 复审；核对候选、发布与阶段停止边界 |
 | 2026-11-06 | [单独 review 完整验证](cohestra/reports/2026-11-06-standalone-review-full.md) | Cohestra 0.18.0 草稿 / 协议 0.8 | 独立规则审查、真实 CLI 安装/迁移、10 个新增行为场景、发布失败与同轮恢复、竞争写入保留、closeout 实际验收 |
 | 2026-11-07 | [确认交接与运行过程](cadra/reports/2026-11-07-preparation-process.md) | Cohestra 0.19.0／Cadra 0.18.0 草稿，协议不变 | 三个独立会话实测确认收敛、直接／重复 ready、拒绝路径、同步恢复、真实 Task 并发更新及旧 Run 逐任务报告；主会话回读核对，未升级实际安装副本 |
+| 2026-12-17 | [Exp-Dive 多轮讨论记录](exp-dive/reports/2026-12-17-dialogues.json) | Exp-Dive 0.1.0 草稿 / 协议 1 | 三个独立会话共 12 轮，记录隔离输入、回答及逐轮项目变化。显式加载，未测宿主自动发现。记录中的 `SKILL.md` 摘要与提交稿不同，仅证明当时草稿的行为 |
 
 当前验收要求以各[场景清单](#行为场景与辅助工具)为准；报告中的通过数量只对应所列版本。
