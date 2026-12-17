@@ -22,8 +22,9 @@ flowchart TB
     G --> R["Outcomes and usage<br/>Relatra"]
     G --> P["Performance optimization<br/>Perf-Opt"]
     G --> L["Architecture and simplification<br/>Arch-Lens"]
+    G --> D["Review and repair a change<br/>DiffLoop"]
     class V human
-    class C,A,P,L automatic
+    class C,A,P,L,D automatic
     class R result
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
     classDef automatic fill:#e8f1ff,stroke:#547fb8,color:#193d6a
@@ -38,8 +39,9 @@ flowchart TB
 | vistra | Reviews, explores, compares and hands off static mobile, desktop and brand visuals | [SKILL.md](vistra/SKILL.md) | [release.json](vistra/release.json) |
 | perf-opt | Finds bottlenecks, isolates performance gains and implements authorized optimizations | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
 | arch-lens | Reviews architecture, identifies avoidable complexity and proposes or implements authorized simplifications | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
+| diff-loop | Reviews one change with multiple agents, fixes defects, updates stale content and verifies the result | [SKILL.md](diff-loop/SKILL.md) | [release.json](diff-loop/release.json) |
 
-Each package owns its execution rules. Cohestra's stage entries execute one stage per call; explicit `closeout` orchestrates one task through review and acceptance. Cadra requires an available Cohestra skill to execute engineering stages. Relatra requires Python 3.9+ and uses only the standard library. Vistra requires host image capabilities to generate or edit images.
+Each package owns its execution rules. Cohestra's stage entries execute one stage per call; explicit `closeout` orchestrates one task through review and acceptance. Cadra requires an available Cohestra skill to execute engineering stages. Relatra requires Python 3.9+ and uses only the standard library. Vistra requires host image capabilities to generate or edit images. DiffLoop requires at least two independent general-purpose subagents.
 
 ## Install
 
@@ -52,6 +54,7 @@ npx skills add yuzio-ai/skills --skill relatra
 npx skills add yuzio-ai/skills --skill vistra
 npx skills add yuzio-ai/skills --skill perf-opt
 npx skills add yuzio-ai/skills --skill arch-lens
+npx skills add yuzio-ai/skills --skill diff-loop
 ```
 
 Installation defaults to project scope; add `-g` for user scope or `-a <tool-a> <tool-b>` to select tools. Use the source repository's absolute path for unpublished local content. Alternatively, copy the complete skill directory to a location supported by the host, including references, templates, scripts and hidden files. Installation does not initialize business projects.
@@ -60,11 +63,11 @@ See the [installation guide](cohestra/references/installation.md) for installati
 
 ## Invocation
 
-Jump to: [Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens).
+Jump to: [Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [DiffLoop](#diffloop).
 
 After installation, enter `$skill-name` in the agent chat. Add an entry if applicable, then include the project, target, goal and constraints as needed. The examples below are **chat prompts**. Replace `<…>` with actual values. Other hosts use their own invocation syntax. Examples retain the Chinese labels used in the skill prompts.
 
-Cohestra, Cadra, Perf-Opt and Arch-Lens default to the current task's project. Relatra needs a defined project set; Vistra needs a clear design target. Discussing skill rules does not start execution. Skills can be used independently; install only those needed and their actual dependencies. Engineering delivery does not itself authorize commits, pushes or releases.
+Cohestra, Cadra, Perf-Opt, Arch-Lens and DiffLoop default to the current task's project. Relatra needs a defined project set; Vistra needs a clear design target. Discussing skill rules does not start execution. Skills can be used independently; install only those needed and their actual dependencies. Engineering delivery does not itself authorize commits, pushes or releases.
 
 | Term | Meaning |
 |---|---|
@@ -512,6 +515,24 @@ $arch-lens 实施刚才确认的精简方案，验证原有功能和受影响路
 
 Arch-Lens compares maintenance costs and risks and distinguishes expected gains from measurements. Use Perf-Opt for a dedicated performance investigation. See the [Arch-Lens instructions](arch-lens/SKILL.md).
 
+### DiffLoop
+
+Run `$diff-loop` after a change. If requested when assigning a task, it preserves the baseline before editing and starts the review once implementation is complete. It defaults to repairing the current change and updating affected documentation. It follows callers and dependencies only as far as the impact extends. Use each example separately.
+
+```text
+$diff-loop
+```
+
+```text
+实现设置页搜索，完成后执行 $diff-loop。
+```
+
+```text
+$diff-loop 只审查最近一次提交及受影响的调用链，不修改文件。
+```
+
+DiffLoop needs at least two independent general-purpose subagents. They can work in batches without a custom role. Each confirmed issue, including low-impact defects, requires independent verification. If an unrelated pre-existing issue blocks required checks, DiffLoop reports the blocker and keeps the original scope. It checks for concurrent edits before applying isolated fixes and leaves the Git index and history untouched. DiffLoop is a lightweight, zero-storage in-chat loop for one change; use Cohestra closeout or Cadra when you need persistent task records, formal stage handoffs or multi-task queues. See the [DiffLoop instructions](diff-loop/SKILL.md).
+
 ### Combined usage
 
 ```mermaid
@@ -634,12 +655,13 @@ Steps 1–3 prepare requirements and settle visual choices; step 4 records the e
 | Vistra modes, project rules and configuration | [Modes](vistra/references/modes) · [Project adaptation](vistra/references/project-adapter.md) |
 | Perf-Opt diagnosis and verification | [Perf-Opt](perf-opt/SKILL.md) |
 | Arch-Lens architecture review and simplification | [Arch-Lens](arch-lens/SKILL.md) |
+| DiffLoop review criteria and issue states | [Review standard](diff-loop/references/review.md) |
 
 ## Local execution data and project documents
 
 `.yuzio/` stores execution data local to the current workspace and is excluded by `/.yuzio/` in the root `.gitignore`. Ignored data is neither disposable nor automatically backed up. Formal conclusions and attachments that need to be shared belong in project documentation and must remain readable without local execution data.
 
-Perf-Opt and Arch-Lens report in chat by default and need no project storage directory. Storage rules for the other packages: [Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md).
+Perf-Opt, Arch-Lens and DiffLoop report in chat by default and need no project storage directory. Storage rules for the other packages: [Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md).
 
 ## Maintenance and checks
 

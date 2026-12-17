@@ -22,8 +22,9 @@ flowchart TB
     G --> R["复盘成果与资源<br/>Relatra"]
     G --> P["诊断与优化性能<br/>Perf-Opt"]
     G --> L["审视架构与精简设计<br/>Arch-Lens"]
+    G --> D["审查与修复本次变更<br/>DiffLoop"]
     class V human
-    class C,A,P,L automatic
+    class C,A,P,L,D automatic
     class R result
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
     classDef automatic fill:#e8f1ff,stroke:#547fb8,color:#193d6a
@@ -38,8 +39,9 @@ flowchart TB
 | vistra | 评审、探索、比较和交接移动端、桌面端及品牌静态视觉 | [SKILL.md](vistra/SKILL.md) | [release.json](vistra/release.json) |
 | perf-opt | 定位性能瓶颈，隔离验证收益，获授权后实施优化 | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
 | arch-lens | 审视软件架构，定位不必要的复杂度，设计精简方案并按授权实施 | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
+| diff-loop | 多智能体交叉审查本次变更，修复缺陷、更新过期内容并验证复审 | [SKILL.md](diff-loop/SKILL.md) | [release.json](diff-loop/release.json) |
 
-执行规则以各包内文档为准。Cohestra 的普通阶段入口每次调用执行一个阶段，明确调用 `closeout` 可编排单任务直至审查、验收与收尾；Cadra 的工程阶段执行需要可用的 Cohestra。Relatra 需要 Python 3.9+，仅使用标准库；Vistra 生成或编辑图片需要宿主提供图像能力。
+执行规则以各包内文档为准。Cohestra 的普通阶段入口每次调用执行一个阶段，明确调用 `closeout` 可编排单任务直至审查、验收与收尾；Cadra 的工程阶段执行需要可用的 Cohestra。Relatra 需要 Python 3.9+，仅使用标准库；Vistra 生成或编辑图片需要宿主提供图像能力。DiffLoop 需要至少两名独立的通用子智能体。
 
 ## 安装
 
@@ -52,6 +54,7 @@ npx skills add yuzio-ai/skills --skill relatra
 npx skills add yuzio-ai/skills --skill vistra
 npx skills add yuzio-ai/skills --skill perf-opt
 npx skills add yuzio-ai/skills --skill arch-lens
+npx skills add yuzio-ai/skills --skill diff-loop
 ```
 
 默认项目级安装；用户级加 `-g`，指定工具加 `-a <tool-a> <tool-b>`。本地未发布内容可使用源仓库绝对路径。也可把完整技能目录复制到宿主支持的位置，包含包内引用、模板、脚本及隐藏文件。安装不自动初始化业务项目。
@@ -60,11 +63,11 @@ npx skills add yuzio-ai/skills --skill arch-lens
 
 ## 调用
 
-快速定位：[Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens)。
+快速定位：[Cohestra](#cohestra) · [Cadra](#cadra) · [Relatra](#relatra) · [Vistra](#vistra) · [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [DiffLoop](#diffloop)。
 
 安装后，在智能体对话中输入 `$技能名`，按技能说明选择适用的入口，再按需补充项目、对象、目标和约束。下文示例都是**对话输入**。`<…>` 替换为实际内容，其他宿主使用各自的技能调用方式。
 
-未明确项目时，Cohestra、Cadra、Perf-Opt 和 Arch-Lens 默认使用当前任务项目；Relatra 需要确定项目集合，Vistra 需要明确设计对象。只讨论技能规则不会启动执行。各技能可独立使用；组合任务只需安装所用技能及其实际依赖。工程交付不自动授权提交、推送或发布。
+未明确项目时，Cohestra、Cadra、Perf-Opt、Arch-Lens 和 DiffLoop 默认使用当前任务项目；Relatra 需要确定项目集合，Vistra 需要明确设计对象。只讨论技能规则不会启动执行。各技能可独立使用；组合任务只需安装所用技能及其实际依赖。工程交付不自动授权提交、推送或发布。
 
 | 术语 | 含义 |
 |---|---|
@@ -512,6 +515,24 @@ $arch-lens 实施刚才确认的精简方案，验证原有功能和受影响路
 
 Arch-Lens 按维护成本和风险比较设计，区分预期收益与实测结果。需要专门量化性能收益时可使用 Perf-Opt。详见 [Arch-Lens 使用规则](arch-lens/SKILL.md)。
 
+### DiffLoop
+
+完成一项变更后单独发送 `$diff-loop`。也可以在任务中预先指定，先保留修改前的基线，等实现完成后再审查。默认修复本次变更的问题，沿受影响的调用链检查并同步相关文档。以下示例分别使用。
+
+```text
+$diff-loop
+```
+
+```text
+实现设置页搜索，完成后执行 $diff-loop。
+```
+
+```text
+$diff-loop 只审查最近一次提交及受影响的调用链，不修改文件。
+```
+
+需要至少两名独立的通用子智能体，可分批执行，无需配置专用角色。所有确认的问题，包括低影响缺陷，都要经过独立复核。若无关旧问题阻碍必要验证，报告阻塞，不扩大修复范围。隔离修复回写前会核对并行改动，保持 Git 暂存区和提交历史不变。DiffLoop 面向对话内轻量、零存储的单次变更闭环；需要持久化任务记录、正式阶段交付或多任务队列编排时使用 Cohestra closeout 或 Cadra。详见 [DiffLoop 使用规则](diff-loop/SKILL.md)。
+
 ### 配合使用
 
 ```mermaid
@@ -634,12 +655,13 @@ flowchart TB
 | Vistra 模式、项目规范与配置 | [模式](vistra/references/modes) · [项目适配](vistra/references/project-adapter.md) |
 | Perf-Opt 性能诊断与收益验证 | [Perf-Opt](perf-opt/SKILL.md) |
 | Arch-Lens 架构诊断与精简设计 | [Arch-Lens](arch-lens/SKILL.md) |
+| DiffLoop 审查标准与问题状态 | [统一审查标准](diff-loop/references/review.md) |
 
 ## 本机资料与正式文档
 
 `.yuzio/` 保存当前工作区的本机执行资料，根 `.gitignore` 使用 `/.yuzio/` 排除它。忽略不等于可丢弃或已有备份。需要共享的正式结论和附件进入项目文档目录，并可脱离本机资料读取。
 
-Perf-Opt 和 Arch-Lens 默认在对话中交付，无需项目存储目录。其他包的存储约定见：[Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md)。
+Perf-Opt、Arch-Lens 和 DiffLoop 默认在对话中交付，无需项目存储目录。其他包的存储约定见：[Cohestra](cohestra/references/storage.md) · [Cadra](cadra/references/storage.md) · [Relatra](relatra/references/storage.md) · [Vistra](vistra/references/storage.md)。
 
 ## 维护与检查
 
