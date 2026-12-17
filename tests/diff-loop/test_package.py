@@ -19,18 +19,22 @@ class DiffLoopPackagingTests(SkillPackageChecks, unittest.TestCase):
 
     def test_protocol_and_skill_contract(self):
         release = json.loads((self.package / "release.json").read_text(encoding="utf-8"))
-        self.assertRegex(release["protocol_version"], r"^[1-9]\d*$")
+        self.assertEqual(release["protocol_version"], "1")
         self.assertRegex(frontmatter(self.package / "SKILL.md"), r"(?m)^license:\s*MIT$")
         skill_text = (self.package / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("[release.json](release.json)", skill_text)
         self.assertIn("[统一审查标准](references/review.md)", skill_text)
+        self.assertIn("`Unverified` 补证后由审查者转为 `Open` 或 `Dismissed`", skill_text)
 
         review_text = (self.package / "references/review.md").read_text(encoding="utf-8")
-        for status in ("New", "Open", "Fixed", "Resolved", "Dismissed", "Unverified"):
-            self.assertIn(f"`{status}`", review_text)
         self.assertIn("仅 `Resolved` 与 `Dismissed` 可关闭", review_text)
-        for verdict in ("FAIL", "INCONCLUSIVE", "PASS"):
-            self.assertIn(f"`{verdict}`", review_text)
+        # Diagnoses explain findings without adding protocol states or verdicts.
+        statuses = re.findall(r"^\|[ \t]*`([^`\r\n]+)`[ \t]*\|", review_text, re.MULTILINE)
+        self.assertCountEqual(
+            statuses, ["New", "Open", "Fixed", "Resolved", "Dismissed", "Unverified"]
+        )
+        verdicts = re.findall(r"^\d+\.[ \t]+`([^`\r\n]+)`", review_text, re.MULTILINE)
+        self.assertEqual(verdicts, ["FAIL", "INCONCLUSIVE", "PASS"])
 
     def test_openai_agent_metadata(self):
         metadata = (self.package / "agents/openai.yaml").read_text(encoding="utf-8")
