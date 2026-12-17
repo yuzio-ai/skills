@@ -1,5 +1,7 @@
 # 本机资料与正式文档场景
 
+Cohestra、Cadra、Relatra 和 Vistra 已[退役](../../retired/README.md)。以下旧流程仅供历史回归参考，不适用于现役技能。
+
 以下为技能行为验收场景，不表示已完成真实 agent 或迁移器实测。Git 语义由 `test_local_storage.py` 单独验证。
 
 下表中的本机存储和自动整理规则仅适用于有相应约定的技能。[Exp-Dive](../exp-dive/scenarios.md) 默认在对话中交付，即使已确认开发方案也不落盘。明确要求保存时只写指定资料，不初始化本机目录或改动忽略规则。

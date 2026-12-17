@@ -53,7 +53,7 @@ class LocalStorageTests(unittest.TestCase):
     def test_container_templates_protect_new_records_without_root_rule(self):
         for skill in ("cohestra", "cadra"):
             self.write(f".yuzio/{skill}/.gitignore",
-                       (ROOT / skill / "assets/project/.gitignore").read_text())
+                       (ROOT / "retired" / skill / "assets/project/.gitignore.template").read_text())
             self.write(f".yuzio/{skill}/README.md")
             self.write(f".yuzio/{skill}/records/one.md")
         self.git("add", ".")

@@ -66,6 +66,8 @@ class PackageCheckTests(unittest.TestCase):
     def test_repository_documentation_links(self):
         files = list(ROOT.glob("*.md"))
         files.extend((ROOT / "tests").rglob("*.md"))
+        files.extend((ROOT / "retired").rglob("*.md"))
+        files.append(ROOT / "output/README.md")
         self.assertEqual(check_links(files)[1], [])
 
     def test_bilingual_readme_navigation_matches(self):

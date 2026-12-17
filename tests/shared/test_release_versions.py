@@ -91,6 +91,26 @@ class ReleaseVersionTests(unittest.TestCase):
         self.manifest("0.2.0", "2")
         self.assertEqual(self.issues(), [])
 
+    def test_retirement_and_return_share_release_history(self):
+        archived = self.root / "retired/sample"
+        archived.parent.mkdir()
+        (self.root / "sample").rename(archived)
+        (archived / "SKILL.md").rename(archived / "SKILL.retired.md")
+        self.assertTrue(release_issues(self.root, "retired/sample"))
+        (archived / "release.json").write_text(json.dumps({
+            "version": "0.2.0", "protocol_version": "1",
+        }))
+        self.assertEqual(release_issues(self.root, "retired/sample"), [])
+        self.commit()
+        self.assertEqual(release_issues(self.root, "retired/sample"), [])
+        (archived / "SKILL.retired.md").write_text("changed")
+        self.assertTrue(release_issues(self.root, "retired/sample"))
+        archived.rename(self.root / "sample")
+        (self.root / "sample/SKILL.retired.md").rename(self.root / "sample/SKILL.md")
+        self.assertTrue(self.issues())
+        self.manifest("0.3.0", "1")
+        self.assertEqual(self.issues(), [])
+
     def test_shallow_history_is_explicitly_unavailable(self):
         target = self.root / "shallow-copy"
         self.run_git("clone", "--quiet", "--depth=1", self.root.as_uri(), str(target))

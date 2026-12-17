@@ -69,10 +69,15 @@ class SkillPackageChecks:
     """Mixin: inherited tests run once in each skill's own test suite."""
 
     extra_resources = ()
+    root = Path(__file__).resolve().parents[2]
+
+    @property
+    def entry(self):
+        return "SKILL.retired.md" if self.package.parent == self.root / "retired" else "SKILL.md"
 
     def test_package_version_history(self):
         try:
-            issues = release_issues(self.package.parent, self.package.name)
+            issues = release_issues(self.root, self.package.relative_to(self.root).as_posix())
         except HistoryUnavailable as error:
             self.skipTest(str(error))
         self.assertEqual(issues, [], "\n".join(issues))
@@ -81,9 +86,9 @@ class SkillPackageChecks:
         release = json.loads((self.package / "release.json").read_text())
         self.assertRegex(release["version"], r"^\d+\.\d+\.\d+$")
         self.assertRegex(release["protocol_version"], r"^\d+(?:\.\d+)*$")
-        self.assertEqual(release["skill_path"], self.package.name)
+        self.assertEqual(release["skill_path"], self.package.relative_to(self.root).as_posix())
         self.assertEqual(release["repository"], "https://github.com/yuzio-ai/skills")
-        header = frontmatter(self.package / "SKILL.md")
+        header = frontmatter(self.package / self.entry)
         for field in ("name", "description"):
             self.assertRegex(header, rf"(?m)^{field}:\s*\S[^\n]*$")
         name = re.search(r"(?m)^name:\s*([^\n]+)$", header)[1]
@@ -92,7 +97,7 @@ class SkillPackageChecks:
 
     def test_standalone_package_resources(self):
         # Host-discovered metadata and non-link script references are explicit roots.
-        entries = ("SKILL.md", "release.json", "LICENSE") + self.extra_resources
+        entries = (self.entry, "release.json", "LICENSE") + self.extra_resources
         for path in self.package.rglob("*"):
             self.assertFalse(path.is_symlink(), f"Package symlink: {path}")
         with tempfile.TemporaryDirectory(prefix=f"{self.package.name}-package-") as folder:

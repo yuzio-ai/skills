@@ -37,13 +37,15 @@ def release_issues(root, skill):
     current = json.loads((root / manifest).read_text())
     number = version(current["version"], r"\d+\.\d+\.\d+")
     protocol = version(current["protocol_version"], r"\d+(?:\.\d+)*")
+    # A retirement moves the manifest. Both paths reserve the same version numbers.
+    name = Path(skill).name
+    manifests = [f"{name}/release.json", f"retired/{name}/release.json"]
     history = []
-    for commit in git(root, "log", "--first-parent", "--format=%H", "HEAD", "--", manifest).splitlines():
-        # A deletion commit has no manifest. Earlier versions still reserve their numbers.
-        if not git(root, "ls-tree", commit, "--", manifest):
-            continue
-        release = json.loads(git(root, "show", f"{commit}:{manifest}"))
-        history.append((commit, release))
+    for commit in git(root, "log", "--first-parent", "--format=%H", "HEAD", "--", *manifests).splitlines():
+        paths = git(root, "ls-tree", "--name-only", commit, "--", *manifests).splitlines()
+        for path in paths:
+            release = json.loads(git(root, "show", f"{commit}:{path}"))
+            history.append((commit, release))
     if not history:
         return []  # First publication of a new skill.
 
