@@ -8,6 +8,7 @@
 tests/
 ├── cadra/      # 模型、回归测试、包检查、场景、夹具和冻结验证报告
 ├── cohestra/   # 包检查、场景、输入生成器和产物核对器
+├── perf-opt/   # 包检查和性能诊断行为场景
 ├── relatra/    # 包检查、离线回归测试、场景和周期报告样例
 ├── vistra/     # 包检查和行为场景
 └── shared/     # 通用包检查工具、版本检查、存储与路径测试和场景
@@ -15,7 +16,9 @@ tests/
 
 ## 自动化检查
 
-在仓库根目录执行：
+全仓测试推荐使用 Python 3.12。Python 3.9 不支持 Cadra 使用的 `zip(strict=True)`，会导致相关测试失败。此建议仅用于仓库验证，Perf-Opt 本身不依赖 Python。
+
+确认 `python3 --version` 后，在仓库根目录执行以下命令。
 
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*.py'
@@ -27,7 +30,7 @@ python3 -B -m unittest discover -s tests -p 'test_*.py'
 python3 -B -m unittest discover -s tests/cadra -t tests -p 'test_*.py'
 ```
 
-统一入口已包含 Cadra 静态检查和四个技能包的元数据、链接与隔离副本资源检查。单技能命令也包含对应包检查。
+统一入口已包含 Cadra 静态检查和各技能包的元数据、链接与隔离副本资源检查。单技能命令也包含对应包检查。
 
 各子目录的 `__init__.py` 用于递归发现和包内导入；新增测试放在对应目录并沿用 `test_*.py` 命名。
 
@@ -52,7 +55,7 @@ python3 -B -m unittest discover -s tests/cadra -t tests -p 'test_*.py'
 | [test_validate_check.py](cohestra/test_validate_check.py) | 用隔离合成产物核对旧任务拒绝、损坏契约、正常发布与解析故障，以及汇总和 CLI 退出码；不执行真实 agent 阶段 |
 | [test_closeout_concurrency_fixture.py](cohestra/test_closeout_concurrency_fixture.py)、[closeout_concurrency_fixture.py](cohestra/closeout_concurrency_fixture.py) | closeout 并发实测的隔离输入、受控 Cadra 记录与真实进程探针；回归验证两个进程等待后互斥执行，并拒绝重叠占用日志，不模拟 agent 决策 |
 | [test_sandbox_cleanup.py](cohestra/test_sandbox_cleanup.py) | 隔离验证的子进程与文件探针：失败留证、包装脚本漏清理、进程观察不可用时留存现场 |
-| [Cadra](cadra/test_package.py)、[Cohestra](cohestra/test_package.py)、[Relatra](relatra/test_package.py) | 各包结构、元数据与资源完整性；Cadra/Cohestra 另检查路由、模板与契约 |
+| [Cadra](cadra/test_package.py)、[Cohestra](cohestra/test_package.py)、[Perf-Opt](perf-opt/test_package.py)、[Relatra](relatra/test_package.py) | 各包结构、元数据与资源完整性；Cadra/Cohestra 另检查路由、模板与契约 |
 | [test_relatra.py](relatra/test_relatra.py) | 合成历史的采集、统计、账本复用、更正和隔离包调用 |
 | [test_reports.py](relatra/test_reports.py)、[周期报告样例](relatra/examples/README.md) | 重点正文与完整明细、日周月归纳、锚点、资源覆盖及可复现样例 |
 | [test_vistra.py](vistra/test_vistra.py) | 包内引用、元数据、来源、许可证与可移植性 |
@@ -76,6 +79,7 @@ python3 -B -m unittest discover -s tests/cadra -t tests -p 'test_*.py'
 - [Cadra](cadra/scenarios.md)：任务编排、修订与恢复。
 - [Relatra](relatra/scenarios.md)：目标、证据、统计、复用与更正。
 - [Vistra](vistra/scenarios.md)：静态图片流程、预算、配置与交接。
+- [Perf-Opt](perf-opt/scenarios.md)：诊断与实施边界、对照实验和收益归因。
 - [本机资料与正式文档](shared/scenarios.md)：存储与跨技能交付边界。
 
 Cohestra 的报告输入生成器、validate 故障驱动和产物核对器见对应场景清单；它们辅助隔离验证，不代替实际阶段执行。场景清单定义验收要求，不记录一次性通过数量。结构检查、模型测试、实际调用和视觉验收分别报告。

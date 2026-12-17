@@ -11,8 +11,9 @@ ROOT = Path(__file__).resolve().parents[2]
 class ProjectDataPathTests(unittest.TestCase):
     def test_maintained_resources_use_shared_root(self):
         paths = [ROOT / "README.md", ROOT / "README.zh-CN.md"]
-        for folder in ("cohestra", "cadra", "relatra", "vistra", "docs"):
-            paths.extend(p for p in (ROOT / folder).rglob("*") if p.is_file())
+        folders = [entry.parent for entry in ROOT.glob("*/SKILL.md")]
+        for folder in [*folders, ROOT / "docs"]:
+            paths.extend(p for p in folder.rglob("*") if p.is_file())
         for fixtures in (ROOT / "tests").glob("*/fixtures"):
             paths.extend(p for p in fixtures.rglob("*") if p.is_file())
         obsolete = re.compile(r"\.(?:cohestra|cadra|relatra|vistra)(?=/|[\s`\"'])")
