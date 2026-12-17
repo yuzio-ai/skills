@@ -1,1 +1,1 @@
-"""Repository checks for DiffLoop."""
+"""Repository checks for Diff-Loop."""

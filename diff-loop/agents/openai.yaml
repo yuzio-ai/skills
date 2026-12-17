@@ -1,4 +1,4 @@
 interface:
-  display_name: "DiffLoop"
+  display_name: "Diff-Loop"
   short_description: "多智能体交叉审查本次变更，修复缺陷并清理过期内容，验证后循环复审"
   default_prompt: "使用 $diff-loop 审查本次变更及受影响的调用链，修复问题并清理相关过期内容，验证并复审至通过。"

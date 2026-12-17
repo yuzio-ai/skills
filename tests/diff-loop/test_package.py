@@ -1,4 +1,4 @@
-"""Verify the independently distributed DiffLoop package."""
+"""Verify the independently distributed Diff-Loop package."""
 
 import json
 import re
@@ -37,7 +37,7 @@ class DiffLoopPackagingTests(SkillPackageChecks, unittest.TestCase):
         interface = re.search(r"(?m)^interface:[ \t]*\n((?:[ \t]+.+\n?)+)", metadata)
         self.assertIsNotNone(interface)
         fields = dict(re.findall(r'(?m)^[ \t]+(\w+):[ \t]*"(.+)"[ \t]*$', interface[1]))
-        self.assertEqual(fields["display_name"], "DiffLoop")
+        self.assertEqual(fields["display_name"], "Diff-Loop")
         self.assertTrue(fields["short_description"].strip())
         self.assertRegex(fields["default_prompt"], r"\$diff-loop(?![a-zA-Z0-9_-])")
 
