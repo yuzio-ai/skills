@@ -83,7 +83,7 @@ class SkillPackageChecks:
         self.assertEqual(issues, [], "\n".join(issues))
 
     def test_package_metadata(self):
-        release = json.loads((self.package / "release.json").read_text())
+        release = json.loads((self.package / "release.json").read_text(encoding="utf-8"))
         self.assertRegex(release["version"], r"^\d+\.\d+\.\d+$")
         self.assertRegex(release["protocol_version"], r"^\d+(?:\.\d+)*$")
         self.assertEqual(release["skill_path"], self.package.relative_to(self.root).as_posix())
@@ -93,7 +93,7 @@ class SkillPackageChecks:
             self.assertRegex(header, rf"(?m)^{field}:\s*\S[^\n]*$")
         name = re.search(r"(?m)^name:\s*([^\n]+)$", header)[1]
         self.assertEqual(name.strip().strip("\"'"), self.package.name)
-        self.assertTrue((self.package / "LICENSE").read_text().strip())
+        self.assertTrue((self.package / "LICENSE").read_text(encoding="utf-8").strip())
 
     def test_standalone_package_resources(self):
         # Host-discovered metadata and non-link script references are explicit roots.
