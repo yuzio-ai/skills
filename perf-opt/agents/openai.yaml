@@ -1,4 +1,0 @@
-interface:
-  display_name: "Perf-Opt"
-  short_description: "主动定位性能瓶颈，用对照实验证实收益，按授权实施性能优化"
-  default_prompt: "使用 $perf-opt 诊断当前项目的性能瓶颈，优先找出对完整流程影响最大的优化机会。"

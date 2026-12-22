@@ -1,4 +1,0 @@
-interface:
-  display_name: "Exp-Dive"
-  short_description: "一起探索不同方向，检验关键假设，通过深入讨论理清需求与方案"
-  default_prompt: "使用 $exp-dive 和我一起推敲这个想法，找出值得深入的方向和最重要的取舍。"
