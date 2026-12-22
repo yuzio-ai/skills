@@ -1,6 +1,6 @@
 {
-  "version": "0.2.0",
+  "version": "0.1.0",
   "protocol_version": "1",
   "repository": "https://github.com/yuzio-ai/skills",
-  "skill_path": "diff-loop"
+  "skill_path": "diff-synthesis"
 }

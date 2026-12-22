@@ -6,7 +6,7 @@ Retired on 2026-12-17. These sources and tests are for historical reference. See
 
 | Skill | 归档版本与协议 | 历史场景 | 可替代的用途 | 未接替的能力 |
 |---|---|---|---|---|
-| [Cohestra](cohestra/SKILL.retired.md) | [release.json](cohestra/release.json) | [工程阶段与验收](tests/cohestra/scenarios.md) | [Exp-Dive](../exp-dive/SKILL.md) 讨论需求和方案，[Diff-Loop](../diff-loop/SKILL.md) 审查和修复变更 | 持久化阶段记录、交接和验收跟踪 |
+| [Cohestra](cohestra/SKILL.retired.md) | [release.json](cohestra/release.json) | [工程阶段与验收](tests/cohestra/scenarios.md) | [Exp-Dive](../exp-dive/SKILL.md) 讨论需求和方案，[Diff-Review](../diff-review/SKILL.md) 只读审查变更 | 持久化阶段记录、交接和验收跟踪 |
 | [Cadra](cadra/SKILL.retired.md) | [release.json](cadra/release.json) | [任务编排与恢复](tests/cadra/scenarios.md) | 无直接接替者。按任务分别安排和执行 | 批量调度、检查点和 Run 恢复 |
 | [Relatra](relatra/SKILL.retired.md) | [release.json](relatra/release.json) | [周期报告与账本](tests/relatra/scenarios.md) | 无直接接替者。按需汇总提交和任务记录 | 周期报告、账本复用和资源统计 |
 | [Vistra](vistra/SKILL.retired.md) | [release.json](vistra/release.json) | [视觉探索与交接](tests/vistra/scenarios.md) | 无直接接替者。沿用项目设计规范和视觉工具 | 视觉探索、候选比较和设计交接流程 |

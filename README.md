@@ -19,9 +19,10 @@ flowchart TB
     G --> P["Performance optimization<br/>Perf-Opt"]
     G --> L["Architecture and simplification<br/>Arch-Lens"]
     G --> E["Explore ideas and test assumptions<br/>Exp-Dive"]
-    G --> D["Review and repair a change<br/>Diff-Loop"]
+    G --> D["Review a change<br/>Diff-Review"]
+    G --> S["Reconcile review reports<br/>Diff-Synthesis"]
     class E human
-    class P,L,D automatic
+    class P,L,D,S automatic
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
     classDef automatic fill:#e8f1ff,stroke:#547fb8,color:#193d6a
 ```
@@ -31,9 +32,8 @@ flowchart TB
 | perf-opt | Finds bottlenecks, isolates performance gains and implements authorized optimizations | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
 | arch-lens | Reviews architecture, identifies avoidable complexity and proposes or implements authorized simplifications | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
 | exp-dive | Explores ideas, challenges assumptions and weighs tradeoffs in conversation | [SKILL.md](exp-dive/SKILL.md) | [release.json](exp-dive/release.json) |
-| diff-loop | Reviews one change with multiple agents, fixes defects, updates stale content and verifies the result | [SKILL.md](diff-loop/SKILL.md) | [release.json](diff-loop/release.json) |
-
-Diff-Loop requires at least two independent general-purpose subagents.
+| diff-review | Reviews a change in the current agent and reports defects, missing requirements and verification gaps | [SKILL.md](diff-review/SKILL.md) | [release.json](diff-review/release.json) |
+| diff-synthesis | Groups findings by root cause, checks conflicting evidence and gives a combined verdict | [SKILL.md](diff-synthesis/SKILL.md) | [release.json](diff-synthesis/release.json) |
 
 ## Install
 
@@ -43,7 +43,8 @@ Run the installation command for each skill you need from the target project's r
 npx skills add yuzio-ai/skills --skill perf-opt
 npx skills add yuzio-ai/skills --skill arch-lens
 npx skills add yuzio-ai/skills --skill exp-dive
-npx skills add yuzio-ai/skills --skill diff-loop
+npx skills add yuzio-ai/skills --skill diff-review
+npx skills add yuzio-ai/skills --skill diff-synthesis
 ```
 
 Installation defaults to project scope; add `-g` for user scope or `-a <tool-a> <tool-b>` to select tools. Use the source repository's absolute path for unpublished local content. Alternatively, copy the complete skill directory to a location supported by the host, including references, templates, scripts and hidden files. Installation does not initialize business projects.
@@ -52,11 +53,11 @@ Confirm that the host loads the intended directory and check its `release.json`,
 
 ## Invocation
 
-Jump to: [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Exp-Dive](#exp-dive) · [Diff-Loop](#diff-loop).
+Jump to: [Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Exp-Dive](#exp-dive) · [Diff-Review](#diff-review) · [Diff-Synthesis](#diff-synthesis).
 
 After installation, enter `$skill-name` in the agent chat. Add an entry if applicable, then include the project, target, goal and constraints as needed. The examples below are **chat prompts**. Replace `<…>` with actual values. Other hosts use their own invocation syntax. Examples retain the Chinese labels used in the skill prompts.
 
-Perf-Opt, Arch-Lens and Diff-Loop default to the current project. Exp-Dive can start without a project. All four work in chat by default and require no project storage directory. Committing, pushing and publishing require separate authorization.
+Perf-Opt, Arch-Lens and Diff-Review default to the current project. Exp-Dive and Diff-Synthesis can start without a project. Diff-Synthesis checks findings against the supplied reports and any target you specify, and flags missing evidence. All skills work in chat and require no project storage directory. Committing, pushing and publishing require separate authorization.
 
 ### Perf-Opt
 
@@ -116,44 +117,60 @@ $exp-dive 挑战一下刚才的方案，找出最容易出错的假设，再一�
 
 A discussion can end with a decision. When you are preparing for development, Exp-Dive summarizes an actionable plan and asks you to confirm it as a whole before finalizing it. It keeps the discussion in chat unless you ask it to save a document such as `TASK.md`. Approving or saving a plan does not authorize implementation. See the [Exp-Dive instructions](exp-dive/SKILL.md).
 
-### Diff-Loop
+### Diff-Review
 
-Run `$diff-loop` after a change. If requested when assigning a task, it preserves the baseline before editing and starts the review once implementation is complete. It defaults to repairing the current change and updating affected documentation. It follows callers and dependencies only as far as the impact extends. Use each example separately.
+`$diff-review` checks all uncommitted changes by default. You can specify the index, a commit, a branch or a PR. The current agent reviews the entire target, including affected callers, tests and documentation, without spawning subagents. Use each example separately.
 
 ```text
-$diff-loop
+$diff-review
 ```
 
 ```text
-实现设置页搜索，完成后执行 $diff-loop。
+$diff-review 审查当前分支相对 main 的变更。
 ```
 
 ```text
-$diff-loop 只审查最近一次提交及受影响的调用链，不修改文件。
+$diff-review 审查 PR #42，重点核对导出权限和错误处理。
 ```
 
-Diff-Loop needs at least two independent general-purpose subagents. They can work in batches without a custom role. Each confirmed issue, including low-impact defects, requires independent verification. If an unrelated pre-existing issue blocks required checks, Diff-Loop reports the blocker and keeps the original scope. It checks for concurrent edits before applying isolated fixes and leaves the Git index and history untouched. Diff-Loop reviews one change in chat. It does not maintain a task queue or persistent handoff records. See the [Diff-Loop instructions](diff-loop/SKILL.md).
+Each [Diff-Review report](diff-review/SKILL.md) lists findings with locations, triggers, impact and evidence, followed by the source, versions, scope, checks and gaps. A confirmed issue yields `FAIL`. With no confirmed issues, missing critical evidence yields `INCONCLUSIVE`. Only adequate coverage and evidence with no confirmed issues yield `PASS`.
+
+**Using multiple tools** — Give each coding agent the same requirements, baseline and target. To compare uncommitted work across tools, provide the same frozen snapshot and a verifiable identifier. Without one, the report records HEAD, scope and files inspected. Matching these alone cannot establish identical contents. Each agent stops after its own report. The caller combines the reports and handles remediation separately. The skill does not edit the project, post comments or repeat the review.
+
+**Upgrading from Diff-Loop** — Install `diff-review`, update instructions and automation that call `diff-loop`, and remove rules requiring subagent reviews, automatic repairs or repeated reviews. The old name has no alias. Tools that relied on the custom digest of uncommitted changes must now use a shared snapshot identifier. Installing the new package leaves previous installations and issue records untouched.
 
 #### Optional review before delivery
 
-The rule below names the `diff-loop` skill directly. Each agent uses its own method to load it. Install the skill where your agent can find it and add the rule to the instructions it reads before starting work.
+The rule below names the `diff-review` skill directly. Each agent uses its own method to load it. Install the skill where your agent can find it and add the rule to the instructions it reads before starting work.
 
-For Codex, choose **one** [instruction file](https://developers.openai.com/codex/guides/agents-md/).
+Choose **one** instruction file supported by your agent.
 
-- **One project** — Install Diff-Loop in the project and use the repository’s root `AGENTS.md`.
-- **All projects** — Install it for your user with `npx skills add yuzio-ai/skills --skill diff-loop -g` and use `~/.codex/AGENTS.md` (or `$CODEX_HOME/AGENTS.md` if set).
+- **One project** — Install Diff-Review in the project and add the rule to the project instruction file your agent reads from the repository root.
+- **All projects** — Install it for your user with `npx skills add yuzio-ai/skills --skill diff-review -g` and add the rule to your agent's user-level instruction file.
 
-If the chosen directory has a nonempty `AGENTS.override.md`, add the block there instead. Start a new Codex session to load the rule. For example, a feature, its tests, and its documentation share one review cycle, even if fixes require several rounds of review.
+If your agent uses an override file, add the block there instead. Start a new session to load the rule. For example, a feature, its tests, and its documentation are reviewed together.
 
 ```markdown
 ## Review Before Delivery
 
-- For any task that changes a deliverable, the primary agent must load the `diff-loop` skill using the host’s supported method and follow its instructions to preserve the baseline before the first edit. After integrating all requested changes, start a single review cycle with that skill before delivery.
-- Review each phase separately only if the user explicitly requests a separate delivery for each phase. Internal task breakdowns, implementation steps, parallel subtasks, conversation turns, and progress updates do not trigger separate cycles.
-- Keep all changes made before delivery, including review fixes, in the same cycle. Repeat verification and review as required by the skill. Treat further changes after delivery as a new delivery.
-- Report the engineering work as complete only when the final changes meet the skill’s completion criteria and receive a `PASS` verdict. If blocked, explain why. Never silently skip the review or substitute self-review for independent review.
-- Discussion or analysis alone requires no review cycle. If the user asks only for a review of existing changes, use the `diff-loop` skill in read-only mode and report the actual verdict.
+- If a task calls for a review before delivery, preserve its baseline before editing. Once the whole change is ready, use `diff-review` once on that change.
+- The current agent performs the full read-only review. Do not delegate or consult other reviews. Identify the baseline, reviewed version and scope.
+- Return this agent's findings, verification gaps and verdict, then stop. Leave consolidation and remediation to the caller.
 ```
+
+### Diff-Synthesis
+
+Paste reports, refer to earlier messages or provide file paths. You can mix Diff-Review reports with other tools’ findings. Diff-Review is optional. Use each example separately.
+
+```text
+$diff-synthesis 汇总上面几份审查报告。
+```
+
+```text
+$diff-synthesis 以提交 <commit> 为目标，核实 codex-review.md 和 claude-review.md 中的问题。
+```
+
+[Diff-Synthesis](diff-synthesis/SKILL.md) groups findings by root cause, preserves attribution and reassesses severity against the target. It distinguishes confirmed, excluded, resolved and unverified issues. Each target has its own verdict and counts. Confirmed issues yield `FAIL`. With none confirmed, uncertainty about versions, coverage or critical evidence yields `INCONCLUSIVE`. Sufficient evidence with no confirmed issues yields `PASS`. If you specify no target and the reports have no verifiable common target, the overall verdict is `INCONCLUSIVE`. The current agent works independently in read-only mode, returns the report only in chat and does not launch reviews or repairs.
 
 <a id="retired"></a>
 
@@ -163,7 +180,7 @@ On 2026-12-17 we retired four skills and moved their source and tests to the [ar
 
 | Retired skill | What to use now | What ended |
 |---|---|---|
-| [Cohestra](retired/cohestra/SKILL.retired.md) | [Exp-Dive](#exp-dive) for requirements and design discussions, [Diff-Loop](#diff-loop) for review and fixes | Persistent stages, handoffs and acceptance tracking |
+| [Cohestra](retired/cohestra/SKILL.retired.md) | [Exp-Dive](#exp-dive) for requirements and design discussions, [Diff-Review](#diff-review) for read-only change reviews | Persistent stages, handoffs and acceptance tracking |
 | [Cadra](retired/cadra/SKILL.retired.md) | No direct successor. Plan and run tasks individually. | Batch scheduling, checkpoints and Run recovery |
 | [Relatra](retired/relatra/SKILL.retired.md) | No direct successor. Ask for a summary of the relevant commits and task records. | Periodic reports, reusable ledgers and usage statistics |
 | [Vistra](retired/vistra/SKILL.retired.md) | No direct successor. Use your project's design guidelines and visual tools. | Structured visual exploration, comparisons and handoffs |

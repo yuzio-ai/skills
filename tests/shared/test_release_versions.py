@@ -91,6 +91,29 @@ class ReleaseVersionTests(unittest.TestCase):
         self.manifest("0.2.0", "2")
         self.assertEqual(self.issues(), [])
 
+    def test_diff_review_keeps_versions_across_rename(self):
+        old = self.root / "diff-loop"
+        new = self.root / "diff-review"
+        self.manifest("0.2.0", "2")
+        (self.root / "sample").rename(old)
+        self.commit()
+        old.rename(new)
+        self.assertIn("different package contents", "\n".join(release_issues(self.root, new.name)))
+
+        def update(number, protocol):
+            (new / "release.json").write_text(json.dumps({
+                "version": number, "protocol_version": protocol,
+            }))
+            return release_issues(self.root, new.name)
+
+        self.assertIn("package version rollback", "\n".join(update("0.1.0", "2")))
+        self.assertIn("protocol version rollback", "\n".join(update("0.3.0", "1")))
+        self.assertEqual(update("0.3.0", "3"), [])
+        self.commit()
+        self.assertEqual(release_issues(self.root, new.name), [])
+        (new / "SKILL.md").write_text("another change\n")
+        self.assertIn("different package contents", "\n".join(release_issues(self.root, new.name)))
+
     def test_retirement_and_return_share_release_history(self):
         archived = self.root / "retired/sample"
         archived.parent.mkdir()

@@ -12,7 +12,7 @@ class HistoryUnavailable(RuntimeError):
 
 def git(root, *args):
     return subprocess.check_output(
-        ["git", "-C", str(root), *args], text=True, stderr=subprocess.PIPE,
+        ["git", "-C", str(root), *args], encoding="utf-8", stderr=subprocess.PIPE,
     ).strip()
 
 
@@ -34,12 +34,14 @@ def release_issues(root, skill):
         raise HistoryUnavailable("Git history unavailable for release checks") from error
 
     manifest = f"{skill}/release.json"
-    current = json.loads((root / manifest).read_text())
+    current = json.loads((root / manifest).read_text(encoding="utf-8"))
     number = version(current["version"], r"\d+\.\d+\.\d+")
     protocol = version(current["protocol_version"], r"\d+(?:\.\d+)*")
-    # A retirement moves the manifest. Both paths reserve the same version numbers.
+    # Renamed and retired packages keep their original version history.
     name = Path(skill).name
-    manifests = [f"{name}/release.json", f"retired/{name}/release.json"]
+    review_names = ("diff-loop", "diff-review")
+    names = review_names if name in review_names else (name,)
+    manifests = [f"{prefix}{n}/release.json" for n in names for prefix in ("", "retired/")]
     history = []
     for commit in git(root, "log", "--first-parent", "--format=%H", "HEAD", "--", *manifests).splitlines():
         paths = git(root, "ls-tree", "--name-only", commit, "--", *manifests).splitlines()

@@ -7,7 +7,8 @@
 ```text
 tests/
 ├── arch-lens/  # 包检查和架构审视行为场景
-├── diff-loop/  # Diff-Loop 包检查、多智能体审查与修复场景
+├── diff-review/  # Diff-Review 包检查、单智能体只读审查场景
+├── diff-synthesis/  # 多份报告的归属、去重与裁决场景
 ├── exp-dive/   # 独立包检查和多轮讨论场景
 ├── perf-opt/   # 包检查和性能诊断行为场景
 ├── test_retired.py  # 退役目录、文档与旧版离线回归入口
@@ -16,7 +17,7 @@ tests/
 
 ## 自动化检查
 
-全仓测试推荐使用 Python 3.12。Python 3.9 不支持 Cadra 使用的 `zip(strict=True)`，会导致相关测试失败。此建议仅用于仓库验证，Arch-Lens、Diff-Loop、Exp-Dive 和 Perf-Opt 本身不依赖 Python。
+全仓测试推荐使用 Python 3.12。Python 3.9 不支持 Cadra 使用的 `zip(strict=True)`，会导致相关测试失败。此建议仅用于仓库验证，Arch-Lens、Diff-Review、Diff-Synthesis、Exp-Dive 和 Perf-Opt 本身不依赖 Python。
 
 确认 `python3 --version` 后，在仓库根目录执行以下命令。
 
@@ -27,7 +28,7 @@ python3 -B -m unittest discover -s tests -p 'test_*.py'
 单独运行一个 skill 的测试时，指定对应目录并保留 `-t tests`，例如：
 
 ```sh
-python3 -B -m unittest discover -s tests/diff-loop -t tests -p 'test_*.py'
+python3 -B -m unittest discover -s tests/diff-review -t tests -p 'test_*.py'
 ```
 
 统一入口已包含 [退役归档](../retired/README.md)的离线回归及各技能包的元数据、链接与隔离副本资源检查。单技能命令也包含对应包检查。
@@ -37,8 +38,9 @@ python3 -B -m unittest discover -s tests/diff-loop -t tests -p 'test_*.py'
 | 文件 | 检查范围 |
 |---|---|
 | [Arch-Lens](arch-lens/test_package.py)、[Perf-Opt](perf-opt/test_package.py) | 独立包结构、元数据与资源完整性 |
-| [Diff-Loop](diff-loop/test_package.py) | 独立包、版本历史、协议契约、文本卫生及从技能入口访问统一审查标准 |
-| [Exp-Dive](exp-dive/test_package.py) | 独立包、版本历史、协议版本与宿主调用信息 |
+| [Diff-Review](diff-review/test_package.py) | 独立包、更名与版本历史、优先级、结论及文本卫生 |
+| [Diff-Synthesis](diff-synthesis/test_package.py) | 独立包、双语入口、裁决协议及与 Diff-Review 的兼容性 |
+| [Exp-Dive](exp-dive/test_package.py) | 独立包、版本历史与协议版本 |
 | [退役回归](test_retired.py) | 归档隔离、双语说明及旧技能离线测试 |
 | [package_checks.py](shared/package_checks.py)、[test_package_checks.py](shared/test_package_checks.py) | 通用链接与资源检查、缺失及越界回归、仓库文档链接、双语 README 导航一致性 |
 | [test_local_storage.py](shared/test_local_storage.py)、[test_project_data_paths.py](shared/test_project_data_paths.py) | 临时 Git 仓库中的存储语义、维护路径 |
@@ -54,7 +56,8 @@ python3 -B -m unittest discover -s tests/diff-loop -t tests -p 'test_*.py'
 
 - [Perf-Opt](perf-opt/scenarios.md)：诊断与实施边界、对照实验和收益归因。
 - [Arch-Lens](arch-lens/scenarios.md)：架构诊断、必要复杂度、替代方案与实施边界。
-- [Diff-Loop](diff-loop/scenarios.md)：变更范围、独立审查、修复清理、候选复审和停止条件。
+- [Diff-Review](diff-review/scenarios.md)：变更范围、单智能体审查、证据、报告和只读边界。
+- [Diff-Synthesis](diff-synthesis/scenarios.md) 覆盖跨版本归属、证据冲突、根因合并与综合结论。
 - [Exp-Dive](exp-dive/scenarios.md) 覆盖探索、质疑、收敛、整体确认及保存边界。
 - [本机资料与正式文档](shared/scenarios.md)：存储与跨技能交付边界。
 

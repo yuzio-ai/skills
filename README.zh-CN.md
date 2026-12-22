@@ -19,9 +19,10 @@ flowchart TB
     G --> P["诊断与优化性能<br/>Perf-Opt"]
     G --> L["审视架构与精简设计<br/>Arch-Lens"]
     G --> E["探索想法与推敲方案<br/>Exp-Dive"]
-    G --> D["审查与修复本次变更<br/>Diff-Loop"]
+    G --> D["只读审查本次变更<br/>Diff-Review"]
+    G --> S["汇总并核实多份审查报告<br/>Diff-Synthesis"]
     class E human
-    class P,L,D automatic
+    class P,L,D,S automatic
     classDef human fill:#fff1db,stroke:#bf8424,color:#603f0b
     classDef automatic fill:#e8f1ff,stroke:#547fb8,color:#193d6a
 ```
@@ -31,9 +32,8 @@ flowchart TB
 | perf-opt | 定位性能瓶颈，隔离验证收益，获授权后实施优化 | [SKILL.md](perf-opt/SKILL.md) | [release.json](perf-opt/release.json) |
 | arch-lens | 审视软件架构，定位不必要的复杂度，设计精简方案并按授权实施 | [SKILL.md](arch-lens/SKILL.md) | [release.json](arch-lens/release.json) |
 | exp-dive | 通过多轮讨论探索方向、检验假设、权衡方案并共同决策 | [SKILL.md](exp-dive/SKILL.md) | [release.json](exp-dive/release.json) |
-| diff-loop | 多智能体交叉审查本次变更，修复缺陷、更新过期内容并验证复审 | [SKILL.md](diff-loop/SKILL.md) | [release.json](diff-loop/release.json) |
-
-Diff-Loop 需要至少两名独立的通用子智能体。
+| diff-review | 由当前智能体只读审查一项变更，报告缺陷、需求遗漏和验证缺口 | [SKILL.md](diff-review/SKILL.md) | [release.json](diff-review/release.json) |
+| diff-synthesis | 按根因合并多份代码审查报告，核实分歧并给出综合结论 | [SKILL.md](diff-synthesis/SKILL.md) | [release.json](diff-synthesis/release.json) |
 
 ## 安装
 
@@ -43,7 +43,8 @@ Diff-Loop 需要至少两名独立的通用子智能体。
 npx skills add yuzio-ai/skills --skill perf-opt
 npx skills add yuzio-ai/skills --skill arch-lens
 npx skills add yuzio-ai/skills --skill exp-dive
-npx skills add yuzio-ai/skills --skill diff-loop
+npx skills add yuzio-ai/skills --skill diff-review
+npx skills add yuzio-ai/skills --skill diff-synthesis
 ```
 
 默认项目级安装；用户级加 `-g`，指定工具加 `-a <tool-a> <tool-b>`。本地未发布内容可使用源仓库绝对路径。也可把完整技能目录复制到宿主支持的位置，包含包内引用、模板、脚本及隐藏文件。安装不自动初始化业务项目。
@@ -52,11 +53,11 @@ npx skills add yuzio-ai/skills --skill diff-loop
 
 ## 调用
 
-快速定位：[Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Exp-Dive](#exp-dive) · [Diff-Loop](#diff-loop)。
+快速定位：[Perf-Opt](#perf-opt) · [Arch-Lens](#arch-lens) · [Exp-Dive](#exp-dive) · [Diff-Review](#diff-review) · [Diff-Synthesis](#diff-synthesis)。
 
 安装后，在智能体对话中输入 `$技能名`，按技能说明选择适用的入口，再按需补充项目、对象、目标和约束。下文示例都是**对话输入**。`<…>` 替换为实际内容，其他宿主使用各自的技能调用方式。
 
-Perf-Opt、Arch-Lens 和 Diff-Loop 默认使用当前项目。Exp-Dive 无需指定项目。四个技能默认在对话中交付，无需项目存储目录。提交、推送和发布需要另行授权。
+Perf-Opt、Arch-Lens 和 Diff-Review 默认使用当前项目。Exp-Dive 和 Diff-Synthesis 无需指定项目即可开始。Diff-Synthesis 根据报告和用户指定的目标核实问题，证据不足时说明限制。所有技能均可在对话中交付，无需项目存储目录。提交、推送和发布需要另行授权。
 
 ### Perf-Opt
 
@@ -116,44 +117,60 @@ $exp-dive 挑战一下刚才的方案，找出最容易出错的假设，再一�
 
 方向讨论可以止于一个决定。准备开发时，Exp-Dive 会整理可实施方案，正式定案前请你整体确认。默认只在对话中交付，明确要求时才保存到 `TASK.md` 等指定资料。确认或保存方案不会启动实施。详见 [Exp-Dive 使用规则](exp-dive/SKILL.md)。
 
-### Diff-Loop
+### Diff-Review
 
-完成一项变更后单独发送 `$diff-loop`。也可以在任务中预先指定，先保留修改前的基线，等实现完成后再审查。默认修复本次变更的问题，沿受影响的调用链检查并同步相关文档。以下示例分别使用。
+`$diff-review` 默认检查全部未提交变更，也可指定暂存内容、提交、分支或 PR。当前智能体独立审查完整目标，检查调用链、测试和文档，不启动子智能体。以下示例分别使用。
 
 ```text
-$diff-loop
+$diff-review
 ```
 
 ```text
-实现设置页搜索，完成后执行 $diff-loop。
+$diff-review 审查当前分支相对 main 的变更。
 ```
 
 ```text
-$diff-loop 只审查最近一次提交及受影响的调用链，不修改文件。
+$diff-review 审查 PR #42，重点核对导出权限和错误处理。
 ```
 
-需要至少两名独立的通用子智能体，可分批执行，无需配置专用角色。所有确认的问题，包括低影响缺陷，都要经过独立复核。若无关旧问题阻碍必要验证，报告阻塞，不扩大修复范围。隔离修复回写前会核对并行改动，保持 Git 暂存区和提交历史不变。Diff-Loop 在对话中处理单次变更，不维护任务队列或持久化交接记录。详见 [Diff-Loop 使用规则](diff-loop/SKILL.md)。
+报告先列出可定位的问题及其触发条件、影响和依据，再说明来源、版本、范围、验证和缺口。无确认项但缺少关键证据时给出 `INCONCLUSIVE`。有确认项时给出 `FAIL`。仅当覆盖和证据充分且无确认项时给出 `PASS`。详见 [Diff-Review 使用规则](diff-review/SKILL.md)。
 
-#### 启用交付前自动审查（可选）
+**多工具协作**　让每个编程智能体分别审查同一基线和目标版本，提供相同需求。未提交变更需要跨工具核对时，由调用方固定并共享快照和可核实的标识。没有可核实的标识时，报告记录 HEAD、范围和实际检查的文件，不能据此认定内容相同。各自报告后停止，由调用方集中汇总和处理。技能不修改项目、不发布评论、不自动复审。
 
-下方规则直接使用技能名 `diff-loop`，由各工具按自身支持的方式加载。请先确认工具能找到该技能，再将规则加入它在任务开始前读取的指令文件。
+**从 Diff-Loop 升级**　安装 `diff-review`，将旧指令和自动化中的 `diff-loop` 改为新名称，移除要求子智能体交叉审查、自动修复或循环复审的规则。旧名称没有别名。新版不再生成未提交变更的自定义摘要，依赖该字段的工具需改用共享快照标识。新包不会卸载旧副本或迁移问题记录。
 
-使用 Codex 时，请按以下两种方式之一安装技能并配置 [指令文件](https://developers.openai.com/codex/guides/agents-md/)。
+#### 约定交付前审查（可选）
 
-- **单个项目** — 在项目中安装 Diff-Loop，将规则加入仓库根目录的 `AGENTS.md`。
-- **所有项目** — 运行 `npx skills add yuzio-ai/skills --skill diff-loop -g` 安装到用户目录，将规则加入 `~/.codex/AGENTS.md`。若已设置 `CODEX_HOME`，则使用 `$CODEX_HOME/AGENTS.md`。
+下方规则直接使用技能名 `diff-review`，由各工具按自身支持的方式加载。请先确认工具能找到该技能，再将规则加入它在任务开始前读取的指令文件。
 
-若所选目录已有非空的 `AGENTS.override.md`，请将规则加入该文件。新建 Codex 会话以加载规则。例如，一项功能及配套测试、文档合并交付时只启动一次审查循环，修复后可在同一循环内多轮复审。
+请按你的智能体支持的方式选择 **一个** 指令文件。
+
+- **单个项目** — 在项目中安装 Diff-Review，将规则加入智能体从仓库根目录读取的项目指令文件。
+- **所有项目** — 运行 `npx skills add yuzio-ai/skills --skill diff-review -g` 安装到用户目录，将规则加入智能体的用户级指令文件。
+
+若智能体使用覆盖文件，请将规则加入该文件。新建会话以加载规则。例如，一项功能及配套测试、文档合并交付时只审查一次。
 
 ```markdown
 ## Review Before Delivery
 
-- For any task that changes a deliverable, the primary agent must load the `diff-loop` skill using the host’s supported method and follow its instructions to preserve the baseline before the first edit. After integrating all requested changes, start a single review cycle with that skill before delivery.
-- Review each phase separately only if the user explicitly requests a separate delivery for each phase. Internal task breakdowns, implementation steps, parallel subtasks, conversation turns, and progress updates do not trigger separate cycles.
-- Keep all changes made before delivery, including review fixes, in the same cycle. Repeat verification and review as required by the skill. Treat further changes after delivery as a new delivery.
-- Report the engineering work as complete only when the final changes meet the skill’s completion criteria and receive a `PASS` verdict. If blocked, explain why. Never silently skip the review or substitute self-review for independent review.
-- Discussion or analysis alone requires no review cycle. If the user asks only for a review of existing changes, use the `diff-loop` skill in read-only mode and report the actual verdict.
+- If a task calls for a review before delivery, preserve its baseline before editing. Once the whole change is ready, use `diff-review` once on that change.
+- The current agent performs the full read-only review. Do not delegate or consult other reviews. Identify the baseline, reviewed version and scope.
+- Return this agent's findings, verification gaps and verdict, then stop. Leave consolidation and remediation to the caller.
 ```
+
+### Diff-Synthesis
+
+将报告直接粘贴到对话中，引用上文或提供文件路径。可混用 Diff-Review 与其他工具的报告，无需安装 Diff-Review。以下示例分别使用。
+
+```text
+$diff-synthesis 汇总上面几份审查报告。
+```
+
+```text
+$diff-synthesis 以提交 <commit> 为目标，核实 codex-review.md 和 claude-review.md 中的问题。
+```
+
+[Diff-Synthesis](diff-synthesis/SKILL.md) 按根因合并发现，保留来源，根据目标版本的证据重新定级。报告区分已确认、已排除、已解决和待验证的问题。每个目标单独裁决和统计。存在确认项时给出 `FAIL`。无确认项但版本、覆盖或关键证据不足时给出 `INCONCLUSIVE`。证据充分且无确认项时给出 `PASS`。未指定目标且无法确定共同目标时，整体为 `INCONCLUSIVE`。当前智能体独立只读汇总，只在对话中返回报告，不发起审查或整改。
 
 <a id="retired"></a>
 
@@ -163,7 +180,7 @@ $diff-loop 只审查最近一次提交及受影响的调用链，不修改文件
 
 | 退役技能 | 现在怎么做 | 停止维护的能力 |
 |---|---|---|
-| [Cohestra](retired/cohestra/SKILL.retired.md) | 用 [Exp-Dive](#exp-dive) 讨论需求和方案，用 [Diff-Loop](#diff-loop) 审查和修复变更 | 持久化阶段记录、交接和验收跟踪 |
+| [Cohestra](retired/cohestra/SKILL.retired.md) | 用 [Exp-Dive](#exp-dive) 讨论需求和方案，用 [Diff-Review](#diff-review) 只读审查变更 | 持久化阶段记录、交接和验收跟踪 |
 | [Cadra](retired/cadra/SKILL.retired.md) | 无直接接替者。按任务分别安排和执行 | 批量调度、检查点和 Run 恢复 |
 | [Relatra](retired/relatra/SKILL.retired.md) | 无直接接替者。可按需汇总指定的提交和任务记录 | 周期报告、账本复用和资源统计 |
 | [Vistra](retired/vistra/SKILL.retired.md) | 无直接接替者。沿用项目设计规范和视觉工具 | 统一的视觉探索、候选比较和设计交接流程 |
